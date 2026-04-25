@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM – AI Tools for Businesses</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8CC7A;
+    --gold-dim: #7A6030;
+    --obsidian: #0A0908;
+    --ink: #111010;
+    --smoke: #1C1B19;
+    --ash: #2A2925;
+    --slate: #3D3B35;
+    --mist: #6B6960;
+    --fog: #9C9A92;
+    --parchment: #F0EDE4;
+    --cream: #FAF8F3;
+    --accent-teal: #2EC4B6;
+    --accent-ember: #FF6B35;
+    --radius: 4px;
+    --radius-lg: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  ::selection { background: var(--gold); color: var(--obsidian); }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--parchment);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(10,9,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .nav-logo span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    margin: 0 4px 3px;
+  }
+
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fog);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--obsidian); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+
+  .hero-orb {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 100px);
+    font-weight: 300;
+    line-height: 0.95;
+    color: var(--cream);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 28px);
+    font-weight: 300;
+    color: var(--fog);
+    margin: 20px 0 48px;
+    max-width: 560px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.8s;
+  }
+
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+  }
+
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    background: transparent;
+    color: var(--fog);
+    border: 1px solid var(--slate);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    display: flex; gap: 64px;
+    margin-top: 80px;
+    padding-top: 48px;
+    border-top: 1px solid var(--slate);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.0s;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--gold);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION COMMON ─── */
+  section { padding: 100px 48px; }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 4vw, 54px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--fog);
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* ─── TOOLS NAV ─── */
+  #tools {
+    background: var(--ink);
+    border-top: 1px solid var(--slate);
+    border-bottom: 1px solid var(--slate);
+  }
+
+  .tools-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 56px;
+    flex-wrap: wrap; gap: 20px;
+  }
+
+  .tool-tabs {
+    display: flex; gap: 0;
+    border: 1px solid var(--slate);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--smoke);
+  }
+
+  .tool-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    background: transparent;
+    color: var(--mist);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid var(--slate);
+    position: relative;
+  }
+
+  .tool-tab:last-child { border-right: none; }
+
+  .tool-tab.active {
+    background: var(--gold);
+    color: var(--obsidian);
+    font-weight: 500;
+  }
+
+  .tool-tab:not(.active):hover { color: var(--gold); background: var(--ash); }
+
+  /* ─── TOOL PANELS ─── */
+  .tool-panel { display: none; }
+  .tool-panel.active { display: block; }
+
+  .tool-workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .tool-card {
+    background: var(--smoke);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .tool-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--slate);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .tool-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .tool-icon.gold { background: rgba(201,168,76,0.15); }
+  .tool-icon.teal { background: rgba(46,196,182,0.12); }
+  .tool-icon.ember { background: rgba(255,107,53,0.12); }
+
+  .tool-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--parchment);
+  }
+
+  .tool-card-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mist);
+    letter-spacing: 1px;
+  }
+
+  .tool-card-body { padding: 24px; }
+
+  /* Input styles */
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--fog);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: var(--ash);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius);
+    color: var(--parchment);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.1);
+  }
+
+  textarea { min-height: 90px; line-height: 1.6; }
+
+  select option { background: var(--ash); }
+
+  .field-group { margin-bottom: 16px; }
+
+  .run-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .run-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Output area */
+  .output-area {
+    background: var(--obsidian);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius-lg);
+    min-height: 400px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .output-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--slate);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .output-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--slate);
+    transition: background 0.3s;
+  }
+
+  .status-dot.active { background: #22c55e; box-shadow: 0 0 8px #22c55e88; }
+  .status-dot.loading { background: var(--gold); animation: blink 0.8s infinite; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .output-body {
+    padding: 24px;
+    flex: 1;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--fog);
+    overflow-y: auto;
+  }
+
+  .output-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%; gap: 12px;
+    color: var(--slate);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  .output-empty .big-icon { font-size: 40px; opacity: 0.3; }
+
+  /* Chat UI */
+  .chat-messages {
+    display: flex; flex-direction: column; gap: 16px;
+    padding: 24px;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 360px;
+  }
+
+  .chat-msg {
+    display: flex; gap: 10px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .chat-msg.user { flex-direction: row-reverse; }
+
+  .chat-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .chat-avatar.ai { background: rgba(201,168,76,0.2); color: var(--gold); }
+  .chat-avatar.user-av { background: var(--ash); color: var(--fog); }
+
+  .chat-bubble {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .chat-msg.ai .chat-bubble { background: var(--smoke); color: var(--parchment); border: 1px solid var(--slate); }
+  .chat-msg.user .chat-bubble { background: rgba(201,168,76,0.15); color: var(--parchment); border: 1px solid rgba(201,168,76,0.3); }
+
+  .typing-indicator { display: flex; gap: 4px; padding: 4px 0; }
+  .typing-indicator span {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: typing 1.2s ease infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .chat-input-row {
+    padding: 16px 24px;
+    border-top: 1px solid var(--slate);
+    display: flex; gap: 10px;
+  }
+
+  .chat-input-row input {
+    flex: 1;
+    background: var(--ash);
+    border: 1px solid var(--slate);
+    border-radius: 20px;
+    padding: 10px 18px;
+    color: var(--parchment);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .chat-input-row input:focus { border-color: var(--gold); }
+
+  .chat-send-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--obsidian);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .chat-send-btn:hover { background: var(--gold-light); transform: scale(1.05); }
+
+  /* Document output */
+  .doc-output {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--parchment);
+    white-space: pre-wrap;
+  }
+
+  .doc-output h1 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--gold); text-align: center; }
+  .doc-output .doc-meta { text-align: center; color: var(--fog); font-size: 12px; margin-bottom: 20px; }
+  .doc-output h2 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .doc-output p { margin-bottom: 10px; }
+
+  /* Workflow */
+  .workflow-steps { display: flex; flex-direction: column; gap: 0; }
+
+  .wf-step {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--slate);
+    position: relative;
+    animation: fadeUp 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .wf-step:last-child { border-bottom: none; }
+
+  .wf-step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .wf-step-num.done { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #22c55e; }
+  .wf-step-num.running { background: rgba(201,168,76,0.2); border-color: var(--gold); animation: blink 0.8s infinite; }
+
+  .wf-step-text { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--parchment); }
+  .wf-step-sub { font-size: 11px; color: var(--mist); margin-top: 3px; }
+  .wf-step-badge {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .badge-done { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+  .badge-run { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+  .badge-idle { background: var(--ash); color: var(--mist); border: 1px solid var(--slate); }
+
+  /* Trigger selector */
+  .trigger-options { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  .trigger-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--ash);
+    border: 1px solid var(--slate);
+    color: var(--fog);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .trigger-chip.selected { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+  .trigger-chip:hover:not(.selected) { border-color: var(--mist); color: var(--parchment); }
+
+  /* ─── HOW IT WORKS ─── */
+  #integration {
+    background: var(--smoke);
+    border-top: 1px solid var(--slate);
+  }
+
+  .integration-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+    background: var(--slate);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .int-card {
+    background: var(--ink);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .int-card:hover { background: var(--smoke); }
+
+  .int-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .int-card:hover::after { opacity: 1; }
+
+  .int-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 300;
+    color: var(--slate);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .int-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--parchment);
+    margin-bottom: 12px;
+  }
+
+  .int-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--fog);
+    line-height: 1.7;
+  }
+
+  .int-code {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: var(--obsidian);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  /* ─── API SECTION ─── */
+  #api {
+    background: var(--obsidian);
+    border-top: 1px solid var(--slate);
+    text-align: center;
+  }
+
+  .api-box {
+    max-width: 700px;
+    margin: 56px auto 0;
+    background: var(--smoke);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .api-box-header {
+    padding: 16px 24px;
+    background: var(--ink);
+    border-bottom: 1px solid var(--slate);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .api-box-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mist);
+    margin-left: 8px;
+    letter-spacing: 1px;
+  }
+
+  .api-code {
+    padding: 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: left;
+    color: var(--fog);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .code-comment { color: var(--mist); }
+  .code-key { color: var(--gold); }
+  .code-str { color: var(--accent-teal); }
+  .code-num { color: var(--accent-ember); }
+
+  .api-plans {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    max-width: 1100px;
+    margin: 40px auto 0;
+  }
+
+  .plan-indicator {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  .plan-tagline {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: var(--fog);
+    background: var(--ash);
+    border-left: 2px solid var(--slate);
+  }
+
+  .plan-card {
+    background: var(--smoke);
+    border: 1px solid var(--slate);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .plan-card:hover { border-color: var(--gold-dim); }
+
+  .plan-card.featured {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .plan-badge {
+    position: absolute; top: 16px; right: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    background: var(--gold);
+    color: var(--obsidian);
+    text-transform: uppercase;
+  }
+
+  .plan-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .plan-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .plan-price span { font-size: 18px; color: var(--fog); }
+  .plan-period { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--mist); }
+
+  .plan-features {
+    list-style: none;
+    margin-top: 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .plan-features li {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--fog);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .plan-features li::before { content: '✦'; color: var(--gold); font-size: 8px; }
+
+  .plan-btn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--slate);
+    color: var(--fog);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: var(--radius);
+  }
+
+  .plan-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .plan-card.featured .plan-btn { background: var(--gold); color: var(--obsidian); border-color: var(--gold); }
+  .plan-card.featured .plan-btn:hover { background: var(--gold-light); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid var(--slate);
+    padding: 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mist);
+    letter-spacing: 1px;
+  }
+
+  /* ─── LOADING SPINNER ─── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: var(--obsidian);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--smoke);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    z-index: 9998;
+    transform: translateY(20px); opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .tool-workspace { grid-template-columns: 1fr; }
+    .integration-grid { grid-template-columns: 1fr; }
+    .api-plans { grid-template-columns: 1fr; }
+    .hero-stats { gap: 32px; }
+    #hero { padding: 100px 24px 60px; }
+    footer { padding: 32px 24px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: var(--slate); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">A<span></span>U<span></span>R<span></span>U<span></span>M</div>
+  <ul class="nav-links">
+    <li><a href="#tools">Platform</a></li>
+    <li><a href="#integration">Integration</a></li>
+    <li><a href="#api">Pricing</a></li>
+    <li><a href="#api">Docs</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showToast('📩 Thanks for reaching out! Our team will contact you shortly.')">Contact Us</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-label">AI Infrastructure for Builders</div>
+  <h1 class="hero-title">The AI Tools<br>Platform for <em>Business</em></h1>
+  <p class="hero-subtitle">We provide ready-to-use AI features — chatbots, document automation, and intelligent workflows — that businesses plug into their apps in minutes.</p>
+  <div class="hero-actions">
+    <a href="#tools" class="btn-primary">Explore Platform</a>
+    <a href="#api" class="btn-ghost">View Pricing</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Core AI Tools</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">99.9%</span>
+      <span class="stat-label">Uptime SLA</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">&lt;200ms</span>
+      <span class="stat-label">Response Time</span>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS DASHBOARD -->
+<section id="tools">
+  <div class="tools-header">
+    <div>
+      <span class="section-tag">// Platform Tools</span>
+      <h2 class="section-title">AI Tools Dashboard</h2>
+      <p class="section-desc">Select a tool, enter your data, and see the output instantly.</p>
+    </div>
+    <div class="tool-tabs">
+      <button class="tool-tab active" onclick="switchTool('chatbot', this)">💬 Chatbot</button>
+      <button class="tool-tab" onclick="switchTool('docgen', this)">📄 Document Gen</button>
+      <button class="tool-tab" onclick="switchTool('workflow', this)">⚡ Workflow</button>
+    </div>
+  </div>
+
+  <!-- CHATBOT PANEL -->
+  <div id="panel-chatbot" class="tool-panel active">
+    <div class="tool-workspace">
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon gold">💬</div>
+          <div>
+            <div class="tool-card-title">AI Chatbot Engine</div>
+            <div class="tool-card-sub">AURUM · NLP · v2.4</div>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <div class="field-group">
+            <label class="field-label">System Context</label>
+            <select id="chatbot-persona">
+              <option value="support">Customer Support Agent</option>
+              <option value="sales">Sales Assistant</option>
+              <option value="general">General Business Assistant</option>
+              <option value="legal">Legal FAQ Bot</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Temperature / Creativity</label>
+            <input type="range" min="0" max="10" value="7" id="temp-slider" style="width:100%;accent-color:var(--gold);background:transparent">
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <span style="font-family:'DM Mono';font-size:10px;color:var(--mist)">Precise</span>
+              <span id="temp-val" style="font-family:'DM Mono';font-size:10px;color:var(--gold)">0.7</span>
+              <span style="font-family:'DM Mono';font-size:10px;color:var(--mist)">Creative</span>
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--slate)">
+            <label class="field-label">Quick Prompts</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="trigger-chip" onclick="fillChatPrompt(this,'What are your business hours?')">Business hours</button>
+              <button class="trigger-chip" onclick="fillChatPrompt(this,'How can I track my order?')">Order tracking</button>
+              <button class="trigger-chip" onclick="fillChatPrompt(this,'What is your refund policy?')">Refund policy</button>
+              <button class="trigger-chip" onclick="fillChatPrompt(this,'Tell me about your services')">Services</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="output-area" style="flex-direction:column">
+        <div class="output-header">
+          <span class="output-title">Live Chat Interface</span>
+          <div id="chat-status-dot" class="status-dot active"></div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg ai">
+            <div class="chat-avatar ai">✦</div>
+            <div class="chat-bubble">Hello! I'm your AURUM-powered assistant. I'm ready to help you with any questions about your business. How can I assist you today?</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') sendChat()">
+          <button class="chat-send-btn" onclick="sendChat()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCUMENT GEN PANEL -->
+  <div id="panel-docgen" class="tool-panel">
+    <div class="tool-workspace">
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon teal">📄</div>
+          <div>
+            <div class="tool-card-title">Document Generator</div>
+            <div class="tool-card-sub">AURUM · DocAI · v1.8</div>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <div class="field-group">
+            <label class="field-label">Company Name</label>
+            <input type="text" id="doc-company" placeholder="e.g. Acme Technologies Ltd.">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Document Type</label>
+            <select id="doc-type">
+              <option value="nda">Non-Disclosure Agreement (NDA)</option>
+              <option value="tos">Terms of Service</option>
+              <option value="privacy">Privacy Policy</option>
+              <option value="proposal">Business Proposal</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Industry</label>
+            <select id="doc-industry">
+              <option value="technology">Technology / SaaS</option>
+              <option value="finance">Finance & Banking</option>
+              <option value="healthcare">Healthcare</option>
+              <option value="retail">E-commerce / Retail</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Jurisdiction</label>
+            <input type="text" id="doc-jurisdiction" placeholder="e.g. India, State of Delaware">
+          </div>
+          <button class="run-btn" id="doc-run-btn" onclick="generateDocument()">
+            <span id="doc-btn-text">Generate Document</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="output-area">
+        <div class="output-header">
+          <span class="output-title">Document Output</span>
+          <div id="doc-status-dot" class="status-dot"></div>
+        </div>
+        <div class="output-body" id="doc-output">
+          <div class="output-empty">
+            <span class="big-icon">📄</span>
+            Fill in the details and generate a document
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW PANEL -->
+  <div id="panel-workflow" class="tool-panel">
+    <div class="tool-workspace">
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon ember">⚡</div>
+          <div>
+            <div class="tool-card-title">Workflow Automation</div>
+            <div class="tool-card-sub">AURUM · FlowEngine · v3.1</div>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <div class="field-group">
+            <label class="field-label">Trigger Event</label>
+            <div class="trigger-options">
+              <button class="trigger-chip selected" onclick="selectTrigger(this,'form')">Form Submission</button>
+              <button class="trigger-chip" onclick="selectTrigger(this,'schedule')">Scheduled Task</button>
+              <button class="trigger-chip" onclick="selectTrigger(this,'webhook')">Webhook</button>
+              <button class="trigger-chip" onclick="selectTrigger(this,'payment')">Payment Event</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Actions to Automate</label>
+            <div id="action-checkboxes" style="display:flex;flex-direction:column;gap:10px">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Notification Email</label>
+            <input type="text" id="wf-email" placeholder="admin@yourcompany.com">
+          </div>
+          <button class="run-btn" id="wf-run-btn" onclick="runWorkflow()">
+            <span id="wf-btn-text">▶ Run Automation</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="output-area">
+        <div class="output-header">
+          <span class="output-title">Automation Log</span>
+          <div id="wf-status-dot" class="status-dot"></div>
+        </div>
+        <div class="output-body" id="wf-output">
+          <div class="output-empty">
+            <span class="big-icon">⚡</span>
+            Configure and run your workflow automation
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATION -->
+<section id="integration">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-tag">// How Businesses Use AURUM</span>
+    <h2 class="section-title">Plug AI into your product.<br>In minutes, not months.</h2>
+    <p class="section-desc">AURUM is a platform — not a single tool. Your business gets the entire stack via one API.</p>
+
+    <div class="integration-grid">
+      <div class="int-card">
+        <div class="int-number">01</div>
+        <div class="int-title">Add a Chatbot to Your App</div>
+        <div class="int-desc">Embed a trained AI assistant into any web app, mobile app, or website with three lines of code. Customize persona, tone, and knowledge base.</div>
+        <div class="int-code">POST /v1/chatbot/message
+{ "session_id": "usr_8a2f",
+  "message": "Track my order #1234",
+  "persona": "support" }</div>
+      </div>
+      <div class="int-card">
+        <div class="int-number">02</div>
+        <div class="int-title">Use the API for Document Generation</div>
+        <div class="int-desc">Generate legal, financial, or operational documents programmatically. Pass company data, get back a professional, ready-to-sign document.</div>
+        <div class="int-code">POST /v1/documents/generate
+{ "type": "nda",
+  "company": "Acme Corp",
+  "jurisdiction": "Delaware" }</div>
+      </div>
+      <div class="int-card">
+        <div class="int-number">03</div>
+        <div class="int-title">Automate Your Business Workflows</div>
+        <div class="int-desc">Define triggers and actions using our visual builder or REST API. Connect form submissions, payments, and CRM events to automated multi-step flows.</div>
+        <div class="int-code">POST /v1/workflows/trigger
+{ "trigger": "form_submit",
+  "actions": ["send_email",
+    "generate_report",
+    "update_crm"] }</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API PRICING -->
+<section id="api">
+  <span class="section-tag" style="display:block;text-align:center">// API Access & Pricing</span>
+  <h2 class="section-title" style="text-align:center">Simple, Transparent Pricing</h2>
+  <p class="section-desc" style="text-align:center;margin:0 auto">Start free. Scale as you grow. One API key unlocks the entire AURUM platform.</p>
+
+  <div class="api-box">
+    <div class="api-box-header">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span class="api-box-title">aurum_quickstart.js</span>
+    </div>
+    <div class="api-code"><span class="code-comment">// Initialize AURUM in your app</span>
+<span class="code-key">import</span> <span class="code-str">AURUM</span> <span class="code-key">from</span> <span class="code-str">'@aurum/sdk'</span>;
+
+<span class="code-key">const</span> client = <span class="code-key">new</span> <span class="code-str">AURUM</span>({
+  apiKey: <span class="code-str">'aur_live_xxxxxxxxx'</span>,  <span class="code-comment">// Contact us to get your key</span>
+  region: <span class="code-str">'ap-south-1'</span>
+});
+
+<span class="code-comment">// Use any tool instantly</span>
+<span class="code-key">const</span> reply = <span class="code-key">await</span> client.chatbot.message({
+  persona: <span class="code-str">'support'</span>,
+  message: <span class="code-str">'What is your return policy?'</span>
+});
+
+console.log(reply.text); <span class="code-comment">// AI response, &lt;200ms</span></div>
+  </div>
+
+  <div class="api-plans" style="grid-template-columns:repeat(4,1fr);max-width:1100px">
+
+    <!-- STARTER -->
+    <div class="plan-card" style="border-top:3px solid #22c55e">
+      <div style="font-size:22px;margin-bottom:6px">🟢</div>
+      <div class="plan-name" style="color:#22c55e">Starter</div>
+      <div class="plan-price">₹<span style="font-size:40px;color:var(--cream)">0</span></div>
+      <div class="plan-period">/ month — forever free</div>
+      <div class="plan-for" style="margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:#22c55e;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);padding:6px 10px;border-radius:20px;display:inline-block">For testing & students</div>
+      <ul class="plan-features">
+        <li>500 AI requests / month</li>
+        <li>Basic chatbot tool</li>
+        <li>Limited document generation</li>
+        <li style="text-decoration:line-through;opacity:0.4">No API access</li>
+      </ul>
+      <button class="plan-btn" style="border-color:#22c55e;color:#22c55e" onclick="showToast('✅ Free plan activated! Welcome to AURUM.')">Get Started Free</button>
+    </div>
+
+    <!-- DEVELOPER -->
+    <div class="plan-card" style="border-top:3px solid #3b82f6">
+      <div style="font-size:22px;margin-bottom:6px">🔵</div>
+      <div class="plan-name" style="color:#3b82f6">Developer</div>
+      <div class="plan-price">₹<span style="font-size:40px;color:var(--cream)">499</span></div>
+      <div class="plan-period">/ month</div>
+      <div class="plan-for" style="margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:#3b82f6;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);padding:6px 10px;border-radius:20px;display:inline-block">For small apps & developers</div>
+      <ul class="plan-features">
+        <li>5,000 AI requests / month</li>
+        <li>Chatbot + Document Generator</li>
+        <li>Basic API access</li>
+        <li>Email support</li>
+      </ul>
+      <button class="plan-btn" style="border-color:#3b82f6;color:#3b82f6" onclick="showToast('📩 Contact us at api@aurum.ai to activate Developer plan.')">Contact Us</button>
+    </div>
+
+    <!-- BUSINESS (FEATURED) -->
+    <div class="plan-card featured" style="border-top:3px solid var(--gold)">
+      <div class="plan-badge">⭐ Most Popular</div>
+      <div style="font-size:22px;margin-bottom:6px">🟣</div>
+      <div class="plan-name" style="color:var(--gold)">Business</div>
+      <div class="plan-price">₹<span style="font-size:40px;color:var(--cream)">1499</span></div>
+      <div class="plan-period">/ month</div>
+      <div class="plan-for" style="margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.3);padding:6px 10px;border-radius:20px;display:inline-block">For startups building products</div>
+      <ul class="plan-features">
+        <li>50,000 AI requests / month</li>
+        <li>All AI tools (chat + docs + flow)</li>
+        <li>Full API access</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="plan-btn" onclick="showToast('📩 Contact us at api@aurum.ai to activate Business plan.')">Contact Us</button>
+    </div>
+
+    <!-- ENTERPRISE -->
+    <div class="plan-card" style="border-top:3px solid #ef4444">
+      <div style="font-size:22px;margin-bottom:6px">🔴</div>
+      <div class="plan-name" style="color:#ef4444">Enterprise</div>
+      <div class="plan-price" style="font-size:28px;font-family:'Cormorant Garamond',serif;font-weight:300;color:var(--cream);margin:8px 0 4px">Custom</div>
+      <div class="plan-period">Pricing on request</div>
+      <div class="plan-for" style="margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:#ef4444;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);padding:6px 10px;border-radius:20px;display:inline-block">For large companies</div>
+      <ul class="plan-features">
+        <li>Unlimited API requests</li>
+        <li>Custom AI models</li>
+        <li>Dedicated support team</li>
+        <li>SLA + integrations</li>
+      </ul>
+      <button class="plan-btn" style="border-color:#ef4444;color:#ef4444" onclick="showToast('📅 Our enterprise team will contact you within 24 hours.')">Contact Us</button>
+    </div>
+
+  </div>
+
+  <!-- CONTACT CALLOUT -->
+  <div style="max-width:600px;margin:48px auto 0;background:var(--smoke);border:1px solid var(--slate);border-radius:var(--radius-lg);padding:32px;text-align:center">
+    <div style="font-size:28px;margin-bottom:12px">📬</div>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:600;color:var(--cream);margin-bottom:8px">Want API Access?</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--fog);margin-bottom:20px;line-height:1.6">Choose a plan and contact us — we'll provision your API key and onboard you within 24 hours.</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="mailto:api@aurum.ai" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;padding:12px 28px;background:var(--gold);color:var(--obsidian);text-decoration:none;border-radius:var(--radius);text-transform:uppercase;transition:all 0.2s" onmouseover="this.style.background='var(--gold-light)'" onmouseout="this.style.background='var(--gold)'">✉ api@aurum.ai</a>
+      <button onclick="showToast('📞 Our team will call you within 24 hours. Thank you!')" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;padding:12px 28px;background:transparent;color:var(--fog);border:1px solid var(--slate);border-radius:var(--radius);cursor:pointer;text-transform:uppercase;transition:all 0.2s" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='var(--slate)';this.style.color='var(--fog)'">📞 Request a Call</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AURUM</div>
+  <div class="footer-copy">© 2025 Aurum AI Technologies. All rights reserved.</div>
+  <div class="footer-copy">Built with AURUM Platform v3.1</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── TOOL SWITCHING ───
+function switchTool(tool, btn) {
+  document.querySelectorAll('.tool-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + tool).classList.add('active');
+}
+
+// ─── TEMP SLIDER ───
+document.getElementById('temp-slider').addEventListener('input', function() {
+  document.getElementById('temp-val').textContent = (this.value / 10).toFixed(1);
+});
+
+// ─── CHATBOT ───
+const chatResponses = {
+  support: {
+    hours: "Our business hours are Monday to Friday, 9 AM – 6 PM IST. We also offer 24/7 emergency support for Enterprise plan customers.",
+    order: "To track your order, please visit our tracking portal at track.yourcompany.com and enter your order ID. You'll receive real-time status updates and estimated delivery times.",
+    refund: "Our refund policy allows returns within 30 days of purchase for eligible items. Simply contact support with your order number and we'll initiate the process within 2 business days.",
+    services: "We offer a comprehensive suite of services including cloud software, API integrations, dedicated account management, and 24/7 technical support.",
+    default: "That's a great question! Let me connect you with the right information. Based on your query, I'd recommend checking our Help Center or speaking with one of our specialists."
+  },
+  sales: {
+    default: "Thank you for your interest! I'd love to walk you through our solutions. Could you tell me more about your business needs so I can recommend the best package?",
+    hours: "Our sales team is available Monday–Friday, 8 AM to 7 PM IST. We can also schedule demos outside these hours for enterprise prospects.",
+    services: "Our platform offers three core products: AURUM Chatbot, Document Generator, and Workflow Automation — each available via API or no-code integration."
+  },
+  general: {
+    default: "I'm happy to assist! As your AURUM-powered business assistant, I can help you with information, scheduling, FAQs, and more.",
+    hours: "Standard business hours are 9 AM to 5 PM in your local timezone. Please check your specific department's availability for urgent matters."
+  },
+  legal: {
+    default: "This is a general informational response and does not constitute legal advice. For specific legal matters, please consult a qualified attorney. That said, I can point you to our general FAQ and policy documentation.",
+    services: "Our legal FAQ covers areas including Terms of Service, Privacy Policy, GDPR compliance, data retention policies, and user rights. Which area would you like to learn more about?"
+  }
+};
+
+function getChatResponse(message, persona) {
+  const m = message.toLowerCase();
+  const responses = chatResponses[persona] || chatResponses.general;
+  if (m.includes('hour') || m.includes('open') || m.includes('close') || m.includes('time')) return responses.hours || responses.default;
+  if (m.includes('order') || m.includes('track') || m.includes('delivery')) return responses.order || responses.default;
+  if (m.includes('refund') || m.includes('return') || m.includes('cancel')) return responses.refund || responses.default;
+  if (m.includes('service') || m.includes('product') || m.includes('offer') || m.includes('plan')) return responses.services || responses.default;
+  if (m.includes('price') || m.includes('cost') || m.includes('paid') || m.includes('cheap')) return "Our pricing starts at $0 for the Starter tier, $79/month for Business, and custom quotes for Enterprise. All tiers include a 14-day free trial of premium features.";
+  if (m.includes('hello') || m.includes('hi') || m.includes('hey')) return "Hello! Great to hear from you. I'm your AURUM AI assistant — here to help with any questions you might have. What can I do for you today?";
+  if (m.includes('thank')) return "You're very welcome! It was my pleasure to assist. Is there anything else I can help you with?";
+  return responses.default;
+}
+
+function fillChatPrompt(btn, text) {
+  document.querySelectorAll('.trigger-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('chat-input').value = text;
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const persona = document.getElementById('chatbot-persona').value;
+  const messages = document.getElementById('chat-messages');
+  document.querySelectorAll('.trigger-chip').forEach(c => c.classList.remove('selected'));
+
+  // User bubble
+  messages.innerHTML += `<div class="chat-msg user"><div class="chat-avatar user-av">↑</div><div class="chat-bubble">${msg}</div></div>`;
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  messages.innerHTML += `<div class="chat-msg ai" id="${typingId}"><div class="chat-avatar ai">✦</div><div class="chat-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div></div>`;
+  messages.scrollTop = messages.scrollHeight;
+
+  document.getElementById('chat-status-dot').className = 'status-dot loading';
+
+  setTimeout(() => {
+    document.getElementById(typingId)?.remove();
+    const response = getChatResponse(msg, persona);
+    messages.innerHTML += `<div class="chat-msg ai"><div class="chat-avatar ai">✦</div><div class="chat-bubble">${response}</div></div>`;
+    messages.scrollTop = messages.scrollHeight;
+    document.getElementById('chat-status-dot').className = 'status-dot active';
+  }, 1200 + Math.random() * 600);
+}
+
+// ─── DOCUMENT GENERATOR ───
+function generateDocument() {
+  const company = document.getElementById('doc-company').value.trim() || 'Your Company Ltd.';
+  const docType = document.getElementById('doc-type').value;
+  const industry = document.getElementById('doc-industry').value;
+  const jurisdiction = document.getElementById('doc-jurisdiction').value.trim() || 'the applicable jurisdiction';
+  const btn = document.getElementById('doc-run-btn');
+  const dot = document.getElementById('doc-status-dot');
+
+  btn.disabled = true;
+  document.getElementById('doc-btn-text').innerHTML = '<span>Generating</span>';
+  dot.className = 'status-dot loading';
+  document.getElementById('doc-output').innerHTML = '<div style="padding:40px;text-align:center;color:var(--mist);font-family:\'DM Mono\',monospace;font-size:12px;">⏳ Analyzing inputs and generating document...</div>';
+
+  const today = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const docs = {
+    nda: `<div class="doc-output">
+<h1>NON-DISCLOSURE AGREEMENT</h1>
+<div class="doc-meta">Document ID: AUR-NDA-${Math.floor(Math.random()*90000+10000)} · Generated: ${today}</div>
+<h2>1. Parties</h2>
+<p>This Non-Disclosure Agreement ("Agreement") is entered into as of ${today}, by and between <strong>${company}</strong> ("Disclosing Party") and the recipient identified herein ("Receiving Party"), collectively referred to as the "Parties."</p>
+<h2>2. Definition of Confidential Information</h2>
+<p>For purposes of this Agreement, "Confidential Information" means any data or information that is proprietary to the Disclosing Party, including but not limited to business processes, financial information, customer data, technical specifications, software, and trade secrets relating to the ${industry} sector.</p>
+<h2>3. Obligations of Receiving Party</h2>
+<p>The Receiving Party agrees to: (a) hold the Confidential Information in strict confidence; (b) not disclose the Confidential Information to any third parties; (c) use the Confidential Information solely for the purpose of evaluating a potential business relationship with ${company}.</p>
+<h2>4. Term</h2>
+<p>This Agreement shall remain in effect for a period of three (3) years from the date of execution, unless terminated earlier by mutual written consent of the Parties.</p>
+<h2>5. Governing Law</h2>
+<p>This Agreement shall be governed by and construed in accordance with the laws of ${jurisdiction}, without regard to its conflict of law provisions.</p>
+<h2>6. Signature</h2>
+<p>IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.</p>
+<p>______________________________ · ${company}<br>______________________________ · Receiving Party</p>
+<p style="margin-top:20px;font-size:11px;color:var(--mist);font-family:'DM Mono',monospace">⚠ Generated by AURUM DocAI. Review with legal counsel before use.</p>
+</div>`,
+
+    tos: `<div class="doc-output">
+<h1>TERMS OF SERVICE</h1>
+<div class="doc-meta">Document ID: AUR-TOS-${Math.floor(Math.random()*90000+10000)} · Effective: ${today}</div>
+<h2>1. Acceptance of Terms</h2>
+<p>By accessing or using the services provided by <strong>${company}</strong> ("Company," "we," "us"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.</p>
+<h2>2. Services</h2>
+<p>The Company provides ${industry} services and software solutions ("Services"). The Company reserves the right to modify, suspend, or discontinue Services at any time with prior notice.</p>
+<h2>3. User Accounts</h2>
+<p>You are responsible for maintaining the confidentiality of your account credentials. You agree to notify ${company} immediately of any unauthorized use of your account.</p>
+<h2>4. Intellectual Property</h2>
+<p>All content, trademarks, and intellectual property on our platform remain the exclusive property of ${company}. Unauthorized reproduction or distribution is strictly prohibited.</p>
+<h2>5. Limitation of Liability</h2>
+<p>To the maximum extent permitted under ${jurisdiction} law, ${company} shall not be liable for indirect, incidental, or consequential damages arising from your use of the Services.</p>
+<p style="margin-top:20px;font-size:11px;color:var(--mist);font-family:'DM Mono',monospace">⚠ Generated by AURUM DocAI. Review with legal counsel before use.</p>
+</div>`,
+
+    privacy: `<div class="doc-output">
+<h1>PRIVACY POLICY</h1>
+<div class="doc-meta">Document ID: AUR-PP-${Math.floor(Math.random()*90000+10000)} · Last Updated: ${today}</div>
+<h2>1. Information We Collect</h2>
+<p><strong>${company}</strong> collects information you provide directly, including name, email address, and payment information. We also collect usage data, device information, and cookies to improve our ${industry} services.</p>
+<h2>2. How We Use Your Information</h2>
+<p>We use collected data to: provide and improve our services, process transactions, send service updates, and comply with legal obligations under ${jurisdiction} law.</p>
+<h2>3. Data Sharing</h2>
+<p>We do not sell your personal data. We may share data with trusted service providers who assist in operating our platform, subject to strict confidentiality agreements.</p>
+<h2>4. Data Retention</h2>
+<p>We retain personal data for as long as necessary to provide our services, or as required by applicable law in ${jurisdiction}.</p>
+<h2>5. Your Rights</h2>
+<p>You have the right to access, correct, or delete your personal data. Submit requests to privacy@${company.toLowerCase().replace(/\s/g,'')}.com.</p>
+<p style="margin-top:20px;font-size:11px;color:var(--mist);font-family:'DM Mono',monospace">⚠ Generated by AURUM DocAI. Review with legal counsel before use.</p>
+</div>`,
+
+    proposal: `<div class="doc-output">
+<h1>BUSINESS PROPOSAL</h1>
+<div class="doc-meta">Prepared by: ${company} · Date: ${today}</div>
+<h2>Executive Summary</h2>
+<p><strong>${company}</strong> is pleased to present this business proposal. As a leading player in the ${industry} sector, we offer innovative solutions designed to solve critical challenges and deliver measurable ROI.</p>
+<h2>Problem Statement</h2>
+<p>Businesses in the ${industry} sector face increasing pressure to digitize operations, reduce costs, and improve customer experience — all simultaneously. Existing solutions are fragmented and expensive.</p>
+<h2>Our Solution</h2>
+<p>${company} provides an integrated platform that addresses these challenges through AI-powered automation, real-time analytics, and seamless integrations. Our approach reduces operational costs by up to 40%.</p>
+<h2>Investment & Timeline</h2>
+<p>The proposed engagement is structured as a 3-phase implementation over 12 weeks. Total investment: to be determined based on scope. Payment milestones aligned to delivery phases.</p>
+<h2>Next Steps</h2>
+<p>We recommend scheduling a discovery call within the next 5 business days to align on requirements and finalize scope. Please contact us at business@${company.toLowerCase().replace(/\s/g,'')}.com.</p>
+<p style="margin-top:20px;font-size:11px;color:var(--mist);font-family:'DM Mono',monospace">✦ Generated by AURUM DocAI Platform</p>
+</div>`
+  };
+
+  setTimeout(() => {
+    document.getElementById('doc-output').innerHTML = docs[docType];
+    dot.className = 'status-dot active';
+    btn.disabled = false;
+    document.getElementById('doc-btn-text').textContent = 'Regenerate Document';
+    showToast('✅ Document generated successfully!');
+  }, 1800);
+}
+
+// ─── WORKFLOW ───
+let selectedTrigger = 'form';
+
+const triggerActions = {
+  form: ['Send confirmation email to submitter', 'Save data to CRM (HubSpot)', 'Generate PDF summary report', 'Notify team on Slack'],
+  schedule: ['Generate weekly analytics report', 'Send digest email to stakeholders', 'Archive old records automatically', 'Run data sync with external API'],
+  webhook: ['Parse incoming payload', 'Validate & enrich data', 'Store in database', 'Trigger downstream automation'],
+  payment: ['Send payment receipt via email', 'Unlock user subscription tier', 'Update accounting records', 'Trigger fulfillment workflow']
+};
+
+function renderActionCheckboxes() {
+  const actions = triggerActions[selectedTrigger];
+  const container = document.getElementById('action-checkboxes');
+  container.innerHTML = actions.map((a, i) =>
+    `<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--fog)">
+      <input type="checkbox" value="${a}" ${i < 2 ? 'checked' : ''} style="accent-color:var(--gold);width:14px;height:14px">
+      ${a}
+    </label>`
+  ).join('');
+}
+
+renderActionCheckboxes();
+
+function selectTrigger(btn, trigger) {
+  document.querySelectorAll('.trigger-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedTrigger = trigger;
+  renderActionCheckboxes();
+}
+
+function runWorkflow() {
+  const checkboxes = document.querySelectorAll('#action-checkboxes input:checked');
+  const selectedActions = Array.from(checkboxes).map(c => c.value);
+  if (selectedActions.length === 0) { showToast('⚠️ Please select at least one action.'); return; }
+
+  const btn = document.getElementById('wf-run-btn');
+  const dot = document.getElementById('wf-status-dot');
+  btn.disabled = true;
+  document.getElementById('wf-btn-text').textContent = '⏳ Initializing...';
+  dot.className = 'status-dot loading';
+
+  const triggerLabels = { form: 'Form Submission Received', schedule: 'Scheduled Task Triggered', webhook: 'Webhook Event Fired', payment: 'Payment Event Detected' };
+  const runId = 'WF-' + Math.floor(Math.random() * 900000 + 100000);
+  const email = document.getElementById('wf-email').value || 'team@yourcompany.com';
+
+  document.getElementById('wf-output').innerHTML = `<div class="workflow-steps" id="wf-steps"></div>`;
+  const stepsEl = document.getElementById('wf-steps');
+
+  const allSteps = [
+    { label: 'Trigger', detail: triggerLabels[selectedTrigger] },
+    ...selectedActions.map(a => ({ label: a, detail: `Processing action...` })),
+    { label: `Notification sent to ${email}`, detail: 'Run complete' }
+  ];
+
+  let i = 0;
+  function addStep() {
+    if (i >= allSteps.length) {
+      dot.className = 'status-dot active';
+      btn.disabled = false;
+      document.getElementById('wf-btn-text').textContent = '▶ Run Again';
+      showToast(`✅ Workflow ${runId} completed — ${allSteps.length} steps executed`);
+      return;
+    }
+    const s = allSteps[i];
+    const stepEl = document.createElement('div');
+    stepEl.className = 'wf-step';
+    stepEl.style.animationDelay = `${i * 0.05}s`;
+
+    const isLast = i === allSteps.length - 1;
+    const isDone = i < allSteps.length - 1;
+
+    stepEl.innerHTML = `
+      <div class="wf-step-num ${isDone ? 'done' : 'running'}">${isDone ? '✓' : '◎'}</div>
+      <div>
+        <div class="wf-step-text">${s.label}</div>
+        <div class="wf-step-sub">${s.detail} · ${runId}</div>
+      </div>
+      <span class="wf-step-badge ${isDone ? 'badge-done' : 'badge-run'}">${isDone ? 'DONE' : 'RUNNING'}</span>`;
+    stepsEl.appendChild(stepEl);
+    stepsEl.parentElement.scrollTop = stepsEl.scrollHeight;
+    i++;
+    setTimeout(addStep, 550);
+  }
+
+  setTimeout(() => {
+    document.getElementById('wf-btn-text').textContent = '⚡ Running...';
+    addStep();
+  }, 400);
+}
+
+// ─── TOAST ───
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ─── ENTER KEY FOR DOC ───
+document.getElementById('doc-company').addEventListener('keydown', e => { if (e.key === 'Enter') generateDocument(); });
+</script>
+</body>
+</html>
